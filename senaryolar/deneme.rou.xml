@@ -1,0 +1,15 @@
+<routes>
+    <vType id="arac" length="5" minGap="2.5" maxSpeed="13.89" accel="2.6" decel="4.5" sigma="0.5"/>
+    <flow id="W_duz" type="arac" from="W2C" to="C2E" begin="0" end="3600" period="exp(0.111111)" departLane="best" departSpeed="max"/>
+    <flow id="W_sol" type="arac" from="W2C" to="C2N" begin="0" end="3600" period="exp(0.013889)" departLane="best" departSpeed="max"/>
+    <flow id="W_sag" type="arac" from="W2C" to="C2S" begin="0" end="3600" period="exp(0.013889)" departLane="best" departSpeed="max"/>
+    <flow id="E_duz" type="arac" from="E2C" to="C2W" begin="0" end="3600" period="exp(0.111111)" departLane="best" departSpeed="max"/>
+    <flow id="E_sol" type="arac" from="E2C" to="C2S" begin="0" end="3600" period="exp(0.013889)" departLane="best" departSpeed="max"/>
+    <flow id="E_sag" type="arac" from="E2C" to="C2N" begin="0" end="3600" period="exp(0.013889)" departLane="best" departSpeed="max"/>
+    <flow id="N_duz" type="arac" from="N2C" to="C2S" begin="0" end="3600" period="exp(0.044444)" departLane="best" departSpeed="max"/>
+    <flow id="N_sol" type="arac" from="N2C" to="C2E" begin="0" end="3600" period="exp(0.005556)" departLane="best" departSpeed="max"/>
+    <flow id="N_sag" type="arac" from="N2C" to="C2W" begin="0" end="3600" period="exp(0.005556)" departLane="best" departSpeed="max"/>
+    <flow id="S_duz" type="arac" from="S2C" to="C2N" begin="0" end="3600" period="exp(0.044444)" departLane="best" departSpeed="max"/>
+    <flow id="S_sol" type="arac" from="S2C" to="C2W" begin="0" end="3600" period="exp(0.005556)" departLane="best" departSpeed="max"/>
+    <flow id="S_sag" type="arac" from="S2C" to="C2E" begin="0" end="3600" period="exp(0.005556)" departLane="best" departSpeed="max"/>
+</routes>

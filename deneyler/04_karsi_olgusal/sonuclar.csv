@@ -1,0 +1,9 @@
+ana0,sol0,degisken,baslangic,durum,sinir,gereken_degisim,yuzde_degisim,simulasyon,izgara_alt,izgara_ust,izgarayla_uyumlu
+900,0.35,ana_talep,900,monoton_ikili_arama,855,45,5.0,50,800,900,True
+1000,0.2,ana_talep,1000,monoton_ikili_arama,860,140,14.0,50,800,900,True
+1000,0.2,sol_oran,0.2,monoton_ikili_arama,0.09,0.11,55.0,40,0.05,0.1,True
+900,0.35,sol_oran,0.35,monoton_ikili_arama,0.149,0.201,57.5,45,0.15,0.2,True
+1200,0.1,sol_oran,0.1,monoton_ikili_arama,0.04,0.06,60.0,35,0.0,0.05,True
+1100,0.3,ana_talep,1100,monoton_ikili_arama,840,260,23.6,50,800,900,True
+1200,0.1,ana_talep,1200,monoton_ikili_arama,964,236,19.7,55,900,1000,True
+1100,0.3,sol_oran,0.3,monoton_ikili_arama,0.06,0.24,80.0,45,0.05,0.1,True

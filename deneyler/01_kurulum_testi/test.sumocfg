@@ -1,0 +1,13 @@
+<configuration>
+    <input>
+        <net-file value="../../ag/kavsak.net.xml"/>
+        <route-files value="../../senaryolar/test.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+    </time>
+    <output>
+        <tripinfo-output value="tripinfo.xml"/>
+    </output>
+</configuration>

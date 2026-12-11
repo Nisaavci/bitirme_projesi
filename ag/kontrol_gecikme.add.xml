@@ -1,0 +1,8 @@
+<additional>
+    <tlLogic id="C" type="delay_based" programID="gecikme" offset="0">
+        <phase duration="42" minDur="10" maxDur="60" state="GGGgrrrrGGGgrrrr"/>
+        <phase duration="3"  state="yyyyrrrryyyyrrrr"/>
+        <phase duration="42" minDur="10" maxDur="60" state="rrrrGGGgrrrrGGGg"/>
+        <phase duration="3"  state="rrrryyyyrrrryyyy"/>
+    </tlLogic>
+</additional>
