@@ -2,3 +2,5 @@ venv/
 __pycache__/
 *.pyc
 deneyler/**/*.xml
+~$*
+*.tmp
