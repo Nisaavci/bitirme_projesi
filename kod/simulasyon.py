@@ -1,9 +1,13 @@
 """
-Simulasyon calistirma ve olcum (Formdaki Adim 4 ve Adim 5)
+Simulasyon calistirma ve olcum (Formdaki Adim 3, 4 ve 5)
 
-Bir senaryoyu (talep + donus oranlari) secilen kontrol yontemiyle
-SUMO'da calistirir; gecikme, kuyruk, bekleme suresi ve kritiklik
-puanini hesaplar. Ayni senaryoyu farkli seed'lerle tekrarlar.
+Bir senaryoyu (talep + donus oranlari + kaza + serit kapanmasi) secilen
+kontrol yontemiyle SUMO'da calistirir; gecikme, kuyruk, bekleme suresi ve
+kritiklik puanini hesaplar. Ayni senaryoyu farkli seed'lerle tekrarlar.
+
+Kaza ve serit kapanmasi, yola duran bir "engel" araci yerlestirilerek
+modellenir. Engel, bulundugu seridi kapatir; diger araclar serit degistirerek
+gecmeye calisir, gecemiyorlarsa arkasinda kuyruk olusur.
 """
 
 import shutil
@@ -45,9 +49,38 @@ ESIK_GECIKME = 80              # sn/arac, HCM LOS F
 ESIK_BEKLEME = 2 * DEVIR       # sn, iki sinyal devri
 # Kuyruk esigi (L) ag dosyasindan, serit uzunlugu olarak okunur
 
+# --- Kaza ve serit kapanmasi ayarlari ---
+KAZA_YOLU = "C2E"        # kaza: ana yolun kavsak cikisi (dogu yonu)
+KAZA_BASLANGIC = 900     # kaza simulasyonun 15. dakikasinda olur (sn)
+KAZA_BOYU = 10           # kaza alaninin uzunlugu (m)
+SERIT_YOLU = "W2C"       # serit kapanmasi: ana yolun kavsaga girisi (bati yonu)
+SERIT_KAPANMA_BOYU = 50  # kapali alanin uzunlugu (m), orn. yol calismasi
+SERIT_KAPANMA_UZAKLIK = 120  # kapali alanin kavsaktan uzakligi (m)
 
-def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed):
-    """Bir senaryoyu tek bir seed ile calistirir ve olcumleri dondurur."""
+
+def engel_koy(arac_id, yol, serit, konum, boy, sure):
+    """Belirtilen seride, belirtilen konumda duran bir engel araci yerlestirir."""
+    tip = f"engel_{boy}"
+    if tip not in traci.vehicletype.getIDList():
+        traci.vehicletype.copy("DEFAULT_VEHTYPE", tip)
+        traci.vehicletype.setLength(tip, boy)
+    rota = f"rota_{arac_id}"
+    traci.route.add(rota, [yol])
+    traci.vehicle.add(arac_id, rota, typeID=tip, departLane=str(serit),
+                      departPos=str(konum), departSpeed="0")
+    traci.vehicle.setStop(arac_id, yol, pos=konum, laneIndex=serit, duration=sure)
+
+
+def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
+             kaza_suresi=0, kaza_konumu=60, kaza_serit=1, serit_kapali=False):
+    """
+    Bir senaryoyu tek bir seed ile calistirir ve olcumleri dondurur.
+
+    kaza_suresi  : kazanin suresi (sn); 0 = kaza yok
+    kaza_konumu  : kazanin kavsaktan uzakligi (m)
+    kaza_serit   : kazanin kapattigi serit sayisi (1 = sag serit, 2 = yolun tamami)
+    serit_kapali : True ise ana yol girisinin sag seridi simulasyon boyunca kapali
+    """
     gecici = Path(tempfile.mkdtemp())
     rota = senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran,
                         gecici / "senaryo.rou.xml")
@@ -64,8 +97,15 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed):
         "--tripinfo-output.write-unfinished", "true",
         "--no-step-log", "true",
         "--no-warnings", "true",
+        # Sikisan araclarin "isinlanip" kaybolmasini kapat; kilitlenme gercekten olculsun
+        "--time-to-teleport", "-1",
     ]
     traci.start(komut)
+
+    if serit_kapali:
+        uzunluk = traci.lane.getLength(f"{SERIT_YOLU}_0")
+        engel_koy("engel_serit", SERIT_YOLU, 0, uzunluk - SERIT_KAPANMA_UZAKLIK,
+                  SERIT_KAPANMA_BOYU, 10 * SURE)
 
     # Her giris yolunun seritleri ve uzunluklari
     seritler = []
@@ -78,10 +118,15 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed):
     max_kuyruk = 0.0
 
     while traci.simulation.getTime() < SURE:
+        if kaza_suresi > 0 and traci.simulation.getTime() == KAZA_BASLANGIC:
+            for i in range(kaza_serit):
+                engel_koy(f"engel_kaza{i}", KAZA_YOLU, i, kaza_konumu + KAZA_BOYU,
+                          KAZA_BOYU, kaza_suresi)
         traci.simulationStep()
         t = traci.simulation.getTime()
         for arac in traci.simulation.getLoadedIDList():
-            yuklenme_zamani[arac] = t
+            if not arac.startswith("engel"):
+                yuklenme_zamani[arac] = t
         # Kuyruk: serit basina duran arac sayisi x arac boyu
         for s in seritler:
             kuyruk = traci.lane.getLastStepHaltingNumber(s) * ARAC_BOYU
@@ -89,12 +134,15 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed):
                 max_kuyruk = kuyruk
 
     # Simulasyon bittiginde hala aga girememis araclar
-    giremeyenler = list(traci.simulation.getPendingVehicles())
+    giremeyenler = [a for a in traci.simulation.getPendingVehicles()
+                    if not a.startswith("engel")]
     traci.close()
 
     # Her aracin gecikmesi ve bekleme suresi
     gecikmeler, beklemeler = [], []
     for ti in ET.parse(tripinfo).getroot().iter("tripinfo"):
+        if ti.get("id").startswith("engel"):
+            continue                      # engel araclari olcume katilmaz
         giris_bekleme = float(ti.get("departDelay"))
         gecikmeler.append(float(ti.get("timeLoss")) + giris_bekleme)
         beklemeler.append(float(ti.get("waitingTime")) + giris_bekleme)
@@ -120,6 +168,8 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed):
     return {
         "ana_talep": ana_talep, "yan_talep": yan_talep,
         "sol_oran": sol_oran, "sag_oran": sag_oran,
+        "kaza_suresi": kaza_suresi, "kaza_konumu": kaza_konumu,
+        "kaza_serit": kaza_serit, "serit_kapali": serit_kapali,
         "kontrol": kontrol, "seed": seed,
         "gecikme": round(d, 2), "max_kuyruk": round(q, 1),
         "max_bekleme": round(w, 1), "kuyruk_esigi": round(L, 1),
@@ -129,14 +179,19 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed):
 
 
 def senaryo_degerlendir(ana_talep, yan_talep, sol_oran, sag_oran,
-                        kontrol, seedler=(1, 2, 3, 4, 5)):
-    """Ayni senaryoyu birden fazla seed ile calistirir (Adim 5)."""
-    kosular = [tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, s)
+                        kontrol, seedler=(1, 2, 3, 4, 5), **olay):
+    """
+    Ayni senaryoyu birden fazla seed ile calistirir (Adim 5).
+    olay: kaza_suresi, kaza_konumu, kaza_serit, serit_kapali (istege bagli)
+    """
+    kosular = [tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, s, **olay)
                for s in seedler]
     basarisiz_oran = sum(k["basarisiz"] for k in kosular) / len(kosular)
     ozet = {
         "ana_talep": ana_talep, "yan_talep": yan_talep,
         "sol_oran": sol_oran, "sag_oran": sag_oran, "kontrol": kontrol,
+        **{k: kosular[0][k] for k in ("kaza_suresi", "kaza_konumu",
+                                      "kaza_serit", "serit_kapali")},
         "tekrar": len(kosular),
         "ort_gecikme": round(sum(k["gecikme"] for k in kosular) / len(kosular), 2),
         "ort_kritiklik": round(sum(k["kritiklik"] for k in kosular) / len(kosular), 3),
