@@ -75,6 +75,23 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Kaza uzayınca / talep artınca dolaylı etki de başarısız: paylaşımlı şeritte kazanın yoluna gidecek araç ışıkta durunca arkasındaki dönecek araç da kilitleniyor.
 - Kazanın ağa yayılmasının ilk adımı; taşmadan önce geliyor.
 
+### B14. Dolaylı etki tanımıyla gerçek bir başarısızlık sınırı ortaya çıkıyor (Deney 06)
+- Tüm araçlara göre: 4 dk'dan uzun her tam kapanma her yerde başarısız (sınır yalnızca kaza süresine bağlı).
+- Kaza yolunu kullanmayan araçlara göre: sınır hem talebe hem kaza süresine bağlı, eğik.
+- Veri: `deneyler/06_koridor_harita/` · Grafik: `sekiller/koridor_harita_kritiklik`, `sekiller/koridor_harita_kritiklik_dolayli`
+
+### B15. Adaptif kontrolün üstünlüğü kaza uzadıkça kayboluyor (Deney 06, dolaylı etki, tıkama 0)
+- Dayanılan talep (sabit → araç algılamalı): kaza yok ~680 → ~1000 (+%47); 4 dk ~650 → ~900 (+%38); 6 dk ~450 → ~500 (+%11).
+- Adaptif kontrol en çok ihtiyaç duyulan anda avantajını yitiriyor.
+
+### B16. Dolaylı başarısızlık taşmadan önce başlıyor (Deney 06)
+- 800 araç/saat, araç algılamalı: dolaylı başarısızlık ~4 dk kazada, komşu kavşağa taşma ~7 dk kazada başlıyor.
+- Aradaki sürede etkinin kaynağı sıra başı tıkanması (B13'ü sayısal olarak doğruluyor).
+
+### B17. Tıkayan sürücüler en çok adaptif yöntemlere zarar veriyor (Deney 06)
+- %30 tıkayan sürücüde adaptif yöntemlerin dolaylı sınırı belirgin şekilde aşağı iniyor (ör. araç algılamalı, 900 araç/saat: ~4 dk → ~3 dk); sabit zamanlıda değişim az.
+- Gecikme temelli ve araç algılamalı birbirine yakın; gecikme temelli orta-yüksek talepte, kısa kazalarda biraz daha dayanıklı.
+
 ---
 
 ## Yöntemle ilgili kararlar (yöntem bölümü için)
