@@ -85,6 +85,27 @@ SERIT_KAPANMA_BOYU = 50  # kapali alanin uzunlugu (m), orn. yol calismasi
 SERIT_KAPANMA_UZAKLIK = 120  # kapali alanin kavsaktan uzakligi (m)
 
 
+def yolu_kullanan_akislar(rota_dosyasi, yol):
+    """Rota dosyasinda, belirtilen yoldan gecen akislarin (flow) adlarini dondurur."""
+    kok = ET.parse(rota_dosyasi).getroot()
+    rotalar = {r.get("id"): r.get("edges").split() for r in kok.iter("route")}
+    akislar = set()
+    for f in kok.iter("flow"):
+        yollar = rotalar[f.get("route")] if f.get("route") else [f.get("from"), f.get("to")]
+        if yol in yollar:
+            akislar.add(f.get("id"))
+    return akislar
+
+
+def kritiklik(d, q, L, w):
+    """Kritiklik puani r = min(1 - m_i / theta_i) ve puani en dusuk olcut."""
+    puanlar = {"gecikme": 1 - d / ESIK_GECIKME,
+               "kuyruk": 1 - q / L,
+               "bekleme": 1 - w / ESIK_BEKLEME}
+    neden = min(puanlar, key=puanlar.get)
+    return puanlar[neden], neden
+
+
 def engel_koy(arac_id, yol, serit, konum, boy, sure):
     """Belirtilen seride, belirtilen konumda duran bir engel araci yerlestirir."""
     tip = f"engel_{boy}"
@@ -116,6 +137,9 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
     rota = A["senaryo"](ana_talep, yan_talep, sol_oran, sag_oran,
                         gecici / "senaryo.rou.xml", tikama_orani)
     tripinfo = gecici / "tripinfo.xml"
+    # Kaza varsa, kazanin kapattigi yoldan gecmesi gereken akislar ("dogrudan etkilenen")
+    kaza_akislari = (yolu_kullanan_akislar(rota, A["kaza_yolu"])
+                     if kaza_suresi > 0 else set())
 
     komut = [
         "sumo",
@@ -151,6 +175,8 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
 
     yuklenme_zamani = {}   # arac -> simulasyona yuklendigi (girmek istedigi) an
     max_kuyruk = 0.0
+    max_kuyruk_dolayli = 0.0   # kazanin bulundugu yol haric
+    kaza_seritleri = {s for s in seritler if s.rsplit("_", 1)[0] == A["kaza_yolu"]}
 
     while traci.simulation.getTime() < SURE:
         if kaza_suresi > 0 and traci.simulation.getTime() == KAZA_BASLANGIC:
@@ -167,6 +193,8 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
             kuyruk = traci.lane.getLastStepHaltingNumber(s) * ARAC_BOYU
             if kuyruk > max_kuyruk:
                 max_kuyruk = kuyruk
+            if s not in kaza_seritleri and kuyruk > max_kuyruk_dolayli:
+                max_kuyruk_dolayli = kuyruk
         # Komsu kavsaga tasma: bir ic serit sona bir arac kalacak kadar dolduysa
         if any(traci.lane.getLastStepHaltingNumber(s) * ARAC_BOYU >= uz - ARAC_BOYU
                for s, uz in ic_seritler.items()):
@@ -177,32 +205,37 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
                     if not a.startswith("engel")]
     traci.close()
 
-    # Her aracin gecikmesi ve bekleme suresi
-    gecikmeler, beklemeler = [], []
+    # Her aracin gecikmesi ve bekleme suresi; arac kaza yolunu kullaniyor mu?
+    araclar = []   # (gecikme, bekleme, dogrudan_etkilenen)
     for ti in ET.parse(tripinfo).getroot().iter("tripinfo"):
-        if ti.get("id").startswith("engel"):
+        arac = ti.get("id")
+        if arac.startswith("engel"):
             continue                      # engel araclari olcume katilmaz
         giris_bekleme = float(ti.get("departDelay"))
-        gecikmeler.append(float(ti.get("timeLoss")) + giris_bekleme)
-        beklemeler.append(float(ti.get("waitingTime")) + giris_bekleme)
+        araclar.append((float(ti.get("timeLoss")) + giris_bekleme,
+                        float(ti.get("waitingTime")) + giris_bekleme,
+                        arac.rsplit(".", 1)[0] in kaza_akislari))
     for arac in giremeyenler:
         bekleme = SURE - yuklenme_zamani.get(arac, SURE)
-        gecikmeler.append(bekleme)
-        beklemeler.append(bekleme)
+        araclar.append((bekleme, bekleme, arac.rsplit(".", 1)[0] in kaza_akislari))
     shutil.rmtree(gecici, ignore_errors=True)   # gecici dosyalari sil
 
-    d = sum(gecikmeler) / len(gecikmeler) if gecikmeler else 0.0
-    w = max(beklemeler) if beklemeler else 0.0
-    q = max_kuyruk
+    def ortalama(x):
+        return sum(x) / len(x) if x else 0.0
 
-    # Kritiklik puani: r = min(1 - m_i / theta_i); r < 0 ise basarisiz
-    puanlar = {
-        "gecikme": 1 - d / ESIK_GECIKME,
-        "kuyruk": 1 - q / L,
-        "bekleme": 1 - w / ESIK_BEKLEME,
-    }
-    r = min(puanlar.values())
-    neden = min(puanlar, key=puanlar.get)   # puani en dusuk olan olcut
+    # (1) Tum araclar: formdaki tanim. Kritiklik puani r = min(1 - m_i / theta_i)
+    d = ortalama([g for g, _, _ in araclar])
+    w = max((b for _, b, _ in araclar), default=0.0)
+    q = max_kuyruk
+    r, neden = kritiklik(d, q, L, w)
+
+    # (2) Dolayli etki: kazanin kapattigi yoldan gecmeyen araclar ve
+    #     kaza yolu disindaki kuyruklar. Kaza yoksa (1) ile aynidir.
+    dolayli = [(g, b) for g, b, etk in araclar if not etk]
+    d2 = ortalama([g for g, _ in dolayli])
+    w2 = max((b for _, b in dolayli), default=0.0)
+    q2 = max_kuyruk_dolayli if kaza_suresi > 0 else max_kuyruk
+    r2, neden2 = kritiklik(d2, q2, L, w2)
 
     return {
         "ana_talep": ana_talep, "yan_talep": yan_talep,
@@ -212,9 +245,15 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
         "ag": ag, "tikama_orani": tikama_orani, "kontrol": kontrol, "seed": seed,
         "gecikme": round(d, 2), "max_kuyruk": round(q, 1),
         "max_bekleme": round(w, 1), "kuyruk_esigi": round(L, 1),
-        "giremeyen": len(giremeyenler), "arac_sayisi": len(gecikmeler),
+        "giremeyen": len(giremeyenler), "arac_sayisi": len(araclar),
         "tasma_suresi": tasma_suresi,
         "kritiklik": round(r, 3), "neden": neden, "basarisiz": r < 0,
+        # Dolayli etki (kaza yolunu kullanmayan araclar)
+        "dogrudan_etkilenen": len(araclar) - len(dolayli),
+        "gecikme_dolayli": round(d2, 2), "max_kuyruk_dolayli": round(q2, 1),
+        "max_bekleme_dolayli": round(w2, 1),
+        "kritiklik_dolayli": round(r2, 3), "neden_dolayli": neden2,
+        "basarisiz_dolayli": r2 < 0,
     }
 
 
@@ -240,6 +279,15 @@ def senaryo_degerlendir(ana_talep, yan_talep, sol_oran, sag_oran,
         "basarisiz_oran": basarisiz_oran,
         "basarisiz": basarisiz_oran >= 0.5,
     }
+    # Dolayli etki ozeti
+    n = len(kosular)
+    oran2 = sum(k["basarisiz_dolayli"] for k in kosular) / n
+    ozet.update({
+        "ort_gecikme_dolayli": round(sum(k["gecikme_dolayli"] for k in kosular) / n, 2),
+        "ort_kritiklik_dolayli": round(sum(k["kritiklik_dolayli"] for k in kosular) / n, 3),
+        "basarisiz_oran_dolayli": oran2,
+        "basarisiz_dolayli": oran2 >= 0.5,
+    })
     return ozet, kosular
 
 

@@ -1,0 +1,86 @@
+# Bulgular günlüğü
+
+Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu destekleyen veri ve grafikle birlikte not edildi. Makaleye geçirirken kendi cümlelerinle yaz.
+
+---
+
+## Tek kavşak (yöntem doğrulama)
+
+### B1. Adaptif kontrol başarısızlık sınırını ileri itiyor (Deney 02)
+- Sola dönüş %20 iken başarısızlık sınırı: sabit zamanlı ~600, araç algılamalı ~860, gecikme temelli ~890 araç/saat/yön.
+- Veri: `deneyler/02_izgara_tarama/ozet.csv` · Grafik: `sekiller/basarisizlik_haritasi`
+
+### B2. Başarısızlık iki değişkenin birleşimine bağlı (Deney 02)
+- Sola dönüş oranı arttıkça sistem daha düşük talepte çöküyor (sınır eğik).
+- Araç algılamalı: %5 solda ~1150, %30 solda ~820 araç/saat.
+- Sola dönüş yoksa (%0) 1200 araç/saatte bile hiçbir yöntem çökmüyor.
+
+### B3. Başarısızlığın mekanizması: sola dönenlerin sıkışması (Deney 02)
+- Başarısız koşuların hepsinde neden "bekleme" (`kosular.csv`, `neden` sütunu).
+- Ayrı sola dönüş şeridi olmadığı için sola dönen araç karşı yönde boşluk bulamayınca sol şeridi tıkıyor.
+
+### B4. Ortalama iyi görünürken gizli başarısızlık (Deney 01/04 testleri)
+- Araç algılamalı, 1000/400 araç/saat: ortalama gecikme ~22 sn (iyi) ama bazı sola dönen araçlar 3–5 dk bekliyor → başarısız.
+- Tek ölçüte (ortalama gecikme) bakmak yanıltıcı; çok ölçütlü kritiklik puanı bunu yakalıyor.
+
+### B5. SUMO'nun hazır TimeLoss değeri çöküşü gizliyor
+- Ağa giremeyen araçlar ve girişte bekleme (departDelay) TimeLoss'a dahil değil.
+- Örnek: araç algılamalı, talep ×2,5 → TimeLoss 73 sn (eşik altı) ama 198 araç ağa giremedi; gerçek gecikme ~100 sn.
+- Bu yüzden ölçüm kodunda girişte bekleme ve giremeyen araçlar gecikmeye eklendi (yöntem bölümünde belirt).
+
+### B6. Bayesçi arama kritik senaryoları ~2 kat verimli buluyor (Deney 03)
+- Bütçe 100 simülasyon: bulunan başarısız senaryo — rastgele 5,2 · LHS 6,4 · Bayesçi 10,2 · evrimsel 7,2 (5 tekrar ort.).
+- LHS ilk başarısızlığı en hızlı buluyor (13 sim.), uzayı en dengeli kaplıyor.
+- Evrimsel arama en tutarsız (±5,2): 20 senaryo / 5'erlik nesil = 4 nesil, az.
+- Sınır doğruluğu hepsinde ~0,90–0,92 → "kritik senaryo bulmak" ile "sınırı haritalamak" farklı hedefler (ödünleşim).
+- Not: 5 tekrar az; son deneylerde 10–20 tekrar + istatistik testi.
+- Veri: `deneyler/03_arama/` · Grafik: `sekiller/arama_butce_egrisi`, `sekiller/arama_noktalari`
+
+### B7. Karşı-olgusal analiz doğrulandı ve duyarlılığı gösteriyor (Deney 04)
+- 8 analizin 8'i ızgara haritasıyla uyumlu; bulunan sınır noktaları haritadaki sınır çizgisinin üstüne düşüyor.
+- Aynı başarısızlığı düzeltmenin maliyeti değişkene göre çok farklı: 900 araç/saat, %35 sol → talepte %5 azalma yeterli, sola dönüşte %58 azalma gerekiyor.
+- Sola dönüş üzerinden düzeltme hep büyük değişiklik istiyor (%55–80).
+- Veri: `deneyler/04_karsi_olgusal/` · Grafik: `sekiller/karsi_olgusal`
+
+### B8. Tek kavşakta kaza ve şerit kapanmasının etkisi sınırlı (Deney 05)
+- Tek şeritlik kaza (30 dk) ve şerit kapanması kritikliği çok az düşürüyor: kalan tek şerit trafiği taşımaya yetiyor.
+- Tam kapanma ≥ 5 dk talepten bağımsız olarak her yöntemi çökertiyor (bekleme eşiği aşılıyor).
+- Kazanın asıl etkisi (komşu kavşağa taşma) tek kavşakta ölçülemiyor → çok kavşaklı ağ gerekli.
+- Veri: `deneyler/05_olay_testi/` · Grafik: `sekiller/olay_testi`
+
+---
+
+## Koridor (3 kavşak)
+
+### B9. Kaza kuyruğu komşu kavşağa taşıyor (formdaki Şekil 3)
+- B çıkışında tam kapanma: kuyruk A–B arasını doldurup A'yı aşıyor. Görsel: `izle.py --ag koridor --olay kaza_tam --talep 800 --sure 900 --ekran`
+- Taşma talep × kaza süresine bağlı: 400 araç/saatte ~15 dk, 1200 araç/saatte ~5 dk kaza yetiyor.
+
+### B10. Adaptif kontrol taşmayı önlemiyor
+- Üç kontrol yönteminin taşma sınırları neredeyse aynı. Yol fiziksel olarak kapandığında sinyal kontrolünün akıllı olması işe yaramıyor.
+- Grafik: `sekiller/koridor_harita_tasma`
+
+### B11. Kavşağı tıkayan sürücüler durumu kötüleştiriyor ve öngörülemez yapıyor
+- %30 tıkayan sürücüde taşma daha erken (bazı noktalarda 3–4 dk kazada) ve sınır düzensiz.
+- Araç algılamalı, 15 dk kaza: ortalama gecikme 86 → 142 sn.
+- Etki doğrusal değil: 800 araç/saat, 10 dk kaza: tıkama %0 / %30 / %100 → gecikme 39 / 42 / 73 sn.
+- Tam tıkamada B kavşağı içinde araç durma süresi ~6 dk → ~15 dk (kavşak kilitlenmesi).
+
+### B12. Formdaki başarısızlık tanımı kaza senaryolarında süreye indirgeniyor
+- Tam kapanma > ~3 dk olunca bekleme eşiği (2·C = 180 sn) kazaya takılan araçlar yüzünden otomatik aşılıyor; bu kontrolün değil kazanın sonucu.
+- Bu yüzden iki tanım birlikte kaydediliyor: tüm araçlar (form) ve dolaylı etki (kaza yolunu kullanmayan araçlar).
+
+### B13. Sıra başı tıkanması (head-of-line blocking)
+- 400 araç/saat, 4 dk kaza: tüm araçlara göre başarısız (r = −0,34), dolaylı etkiye göre güvenli (r = 0,82).
+- Kaza uzayınca / talep artınca dolaylı etki de başarısız: paylaşımlı şeritte kazanın yoluna gidecek araç ışıkta durunca arkasındaki dönecek araç da kilitleniyor.
+- Kazanın ağa yayılmasının ilk adımı; taşmadan önce geliyor.
+
+---
+
+## Yöntemle ilgili kararlar (yöntem bölümü için)
+- Kritiklik puanı: r = min(1 − d/80, 1 − q/L, 1 − w/180); seed'lerin ≥ %50'si başarısızsa senaryo başarısız.
+- Rastgele (Poisson) araç gelişi; sürücü kusurluluğu sigma = 0,5.
+- Işınlanma (teleport) kapalı: kilitlenme gerçekten ölçülüyor.
+- Kaza ve şerit kapanması: duran "engel" araçlarıyla modellendi.
+- Kontrol dosyaları ağdan otomatik üretiliyor (`kontrol_uret.py`), elle yazılanlarla birebir aynı.
+- Kısıt: Sabit zamanlı kontrolde kavşaklar arası koordinasyon (yeşil dalga) yok, offset = 0.
