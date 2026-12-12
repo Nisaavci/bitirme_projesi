@@ -1,0 +1,16 @@
+<nodes>
+    <!-- Ana yol uzerindeki uc sinyalize kavsak (300 m arayla) -->
+    <node id="A" x="-300" y="0" type="traffic_light"/>
+    <node id="B" x="0"    y="0" type="traffic_light"/>
+    <node id="C" x="300"  y="0" type="traffic_light"/>
+    <!-- Ana yolun uclari -->
+    <node id="W" x="-600" y="0" type="priority"/>
+    <node id="E" x="600"  y="0" type="priority"/>
+    <!-- Yan yollarin uclari (her kavsakta kuzey ve guney) -->
+    <node id="AN" x="-300" y="300"  type="priority"/>
+    <node id="AS" x="-300" y="-300" type="priority"/>
+    <node id="BN" x="0"    y="300"  type="priority"/>
+    <node id="BS" x="0"    y="-300" type="priority"/>
+    <node id="CN" x="300"  y="300"  type="priority"/>
+    <node id="CS" x="300"  y="-300" type="priority"/>
+</nodes>

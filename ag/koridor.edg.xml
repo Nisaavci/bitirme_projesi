@@ -1,0 +1,22 @@
+<edges>
+    <edge id="W2A" from="W" to="A" numLanes="2" speed="13.89"/>
+    <edge id="A2W" from="A" to="W" numLanes="2" speed="13.89"/>
+    <edge id="A2B" from="A" to="B" numLanes="2" speed="13.89"/>
+    <edge id="B2A" from="B" to="A" numLanes="2" speed="13.89"/>
+    <edge id="B2C" from="B" to="C" numLanes="2" speed="13.89"/>
+    <edge id="C2B" from="C" to="B" numLanes="2" speed="13.89"/>
+    <edge id="C2E" from="C" to="E" numLanes="2" speed="13.89"/>
+    <edge id="E2C" from="E" to="C" numLanes="2" speed="13.89"/>
+    <edge id="AN2A" from="AN" to="A" numLanes="2" speed="13.89"/>
+    <edge id="A2AN" from="A" to="AN" numLanes="2" speed="13.89"/>
+    <edge id="AS2A" from="AS" to="A" numLanes="2" speed="13.89"/>
+    <edge id="A2AS" from="A" to="AS" numLanes="2" speed="13.89"/>
+    <edge id="BN2B" from="BN" to="B" numLanes="2" speed="13.89"/>
+    <edge id="B2BN" from="B" to="BN" numLanes="2" speed="13.89"/>
+    <edge id="BS2B" from="BS" to="B" numLanes="2" speed="13.89"/>
+    <edge id="B2BS" from="B" to="BS" numLanes="2" speed="13.89"/>
+    <edge id="CN2C" from="CN" to="C" numLanes="2" speed="13.89"/>
+    <edge id="C2CN" from="C" to="CN" numLanes="2" speed="13.89"/>
+    <edge id="CS2C" from="CS" to="C" numLanes="2" speed="13.89"/>
+    <edge id="C2CS" from="C" to="CS" numLanes="2" speed="13.89"/>
+</edges>

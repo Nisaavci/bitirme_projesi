@@ -29,16 +29,43 @@ except ImportError as hata:
     print("UYARI: libsumo yuklenemedi, yavas TraCI kullaniliyor:", hata)
     import traci
 
-from senaryo_uret import senaryo_uret
+from senaryo_uret import senaryo_uret, koridor_senaryo_uret
 
 PROJE = Path(__file__).resolve().parent.parent
-AG = PROJE / "ag" / "kavsak.net.xml"
-KONTROLLER = {
-    "sabit": PROJE / "ag" / "kontrol_sabit.add.xml",
-    "aracalgilamali": PROJE / "ag" / "kontrol_aracalgilamali.add.xml",
-    "gecikme": PROJE / "ag" / "kontrol_gecikme.add.xml",
+KONTROL_ADLARI = ["sabit", "aracalgilamali", "gecikme"]
+
+# --- Aglar ---
+# giris_yollari : kuyrugun olculdugu, isikli kavsaklara giren tum yollar
+# ic_yollar     : iki kavsak arasindaki yollar (komsu kavsaga tasma burada olculur)
+# kaza_yolu     : kazanin oldugu yol; serit_yolu: serit kapanmasinin oldugu yol
+AGLAR = {
+    "kavsak": {   # tek kavsak (Deney 01-05)
+        "ag": PROJE / "ag" / "kavsak.net.xml",
+        "kontroller": {k: PROJE / "ag" / f"kontrol_{k}.add.xml" for k in KONTROL_ADLARI},
+        "senaryo": senaryo_uret,
+        "giris_yollari": ["W2C", "E2C", "N2C", "S2C"],
+        "ic_yollar": [],
+        "kaza_yolu": "C2E",   # kavsagin dogu cikisi
+        "serit_yolu": "W2C",  # kavsagin bati girisi
+    },
+    "koridor": {  # ana yol uzerinde A-B-C kavsaklari
+        "ag": PROJE / "ag" / "koridor.net.xml",
+        "kontroller": {k: PROJE / "ag" / f"koridor_kontrol_{k}.add.xml"
+                       for k in KONTROL_ADLARI},
+        "senaryo": koridor_senaryo_uret,
+        "giris_yollari": ["W2A", "B2A", "AN2A", "AS2A",
+                          "A2B", "C2B", "BN2B", "BS2B",
+                          "B2C", "E2C", "CN2C", "CS2C"],
+        "ic_yollar": ["A2B", "B2A", "B2C", "C2B"],
+        "kaza_yolu": "B2C",   # B kavsaginin dogu cikisi (B ile C arasi)
+        "serit_yolu": "A2B",  # B kavsaginin bati girisi (A ile B arasi)
+    },
 }
-GIRIS_YOLLARI = ["W2C", "E2C", "N2C", "S2C"]
+
+# Eski kodlarla uyumluluk icin tek kavsak varsayilanlari
+AG = AGLAR["kavsak"]["ag"]
+KONTROLLER = AGLAR["kavsak"]["kontroller"]
+GIRIS_YOLLARI = AGLAR["kavsak"]["giris_yollari"]
 
 SURE = 3600            # simulasyon suresi (sn)
 ARAC_BOYU = 7.5        # arac uzunlugu (5 m) + aradaki bosluk (2.5 m)
@@ -50,10 +77,10 @@ ESIK_BEKLEME = 2 * DEVIR       # sn, iki sinyal devri
 # Kuyruk esigi (L) ag dosyasindan, serit uzunlugu olarak okunur
 
 # --- Kaza ve serit kapanmasi ayarlari ---
-KAZA_YOLU = "C2E"        # kaza: ana yolun kavsak cikisi (dogu yonu)
+KAZA_YOLU = AGLAR["kavsak"]["kaza_yolu"]
 KAZA_BASLANGIC = 900     # kaza simulasyonun 15. dakikasinda olur (sn)
 KAZA_BOYU = 10           # kaza alaninin uzunlugu (m)
-SERIT_YOLU = "W2C"       # serit kapanmasi: ana yolun kavsaga girisi (bati yonu)
+SERIT_YOLU = AGLAR["kavsak"]["serit_yolu"]
 SERIT_KAPANMA_BOYU = 50  # kapali alanin uzunlugu (m), orn. yol calismasi
 SERIT_KAPANMA_UZAKLIK = 120  # kapali alanin kavsaktan uzakligi (m)
 
@@ -72,25 +99,28 @@ def engel_koy(arac_id, yol, serit, konum, boy, sure):
 
 
 def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
-             kaza_suresi=0, kaza_konumu=60, kaza_serit=1, serit_kapali=False):
+             kaza_suresi=0, kaza_konumu=60, kaza_serit=1, serit_kapali=False,
+             ag="kavsak"):
     """
     Bir senaryoyu tek bir seed ile calistirir ve olcumleri dondurur.
 
+    ag           : "kavsak" (tek kavsak) veya "koridor" (uc kavsak)
     kaza_suresi  : kazanin suresi (sn); 0 = kaza yok
     kaza_konumu  : kazanin kavsaktan uzakligi (m)
     kaza_serit   : kazanin kapattigi serit sayisi (1 = sag serit, 2 = yolun tamami)
     serit_kapali : True ise ana yol girisinin sag seridi simulasyon boyunca kapali
     """
+    A = AGLAR[ag]
     gecici = Path(tempfile.mkdtemp())
-    rota = senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran,
+    rota = A["senaryo"](ana_talep, yan_talep, sol_oran, sag_oran,
                         gecici / "senaryo.rou.xml")
     tripinfo = gecici / "tripinfo.xml"
 
     komut = [
         "sumo",
-        "-n", str(AG),
+        "-n", str(A["ag"]),
         "-r", str(rota),
-        "-a", str(KONTROLLER[kontrol]),
+        "-a", str(A["kontroller"][kontrol]),
         "-e", str(SURE),
         "--seed", str(seed),
         "--tripinfo-output", str(tripinfo),
@@ -103,16 +133,20 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
     traci.start(komut)
 
     if serit_kapali:
-        uzunluk = traci.lane.getLength(f"{SERIT_YOLU}_0")
-        engel_koy("engel_serit", SERIT_YOLU, 0, uzunluk - SERIT_KAPANMA_UZAKLIK,
+        uzunluk = traci.lane.getLength(f"{A['serit_yolu']}_0")
+        engel_koy("engel_serit", A["serit_yolu"], 0, uzunluk - SERIT_KAPANMA_UZAKLIK,
                   SERIT_KAPANMA_BOYU, 10 * SURE)
 
     # Her giris yolunun seritleri ve uzunluklari
     seritler = []
-    for yol in GIRIS_YOLLARI:
+    for yol in A["giris_yollari"]:
         for i in range(traci.edge.getLaneNumber(yol)):
             seritler.append(f"{yol}_{i}")
     L = min(traci.lane.getLength(s) for s in seritler)   # depolama kapasitesi (m)
+    # Iki kavsak arasindaki seritler: kuyruk buralarda dolarsa komsu kavsaga tasar
+    ic_seritler = {s: traci.lane.getLength(s) for s in seritler
+                   if s.rsplit("_", 1)[0] in A["ic_yollar"]}
+    tasma_suresi = 0       # en az bir ic seridin tamamen dolu oldugu sure (sn)
 
     yuklenme_zamani = {}   # arac -> simulasyona yuklendigi (girmek istedigi) an
     max_kuyruk = 0.0
@@ -120,7 +154,7 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
     while traci.simulation.getTime() < SURE:
         if kaza_suresi > 0 and traci.simulation.getTime() == KAZA_BASLANGIC:
             for i in range(kaza_serit):
-                engel_koy(f"engel_kaza{i}", KAZA_YOLU, i, kaza_konumu + KAZA_BOYU,
+                engel_koy(f"engel_kaza{i}", A["kaza_yolu"], i, kaza_konumu + KAZA_BOYU,
                           KAZA_BOYU, kaza_suresi)
         traci.simulationStep()
         t = traci.simulation.getTime()
@@ -132,6 +166,10 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
             kuyruk = traci.lane.getLastStepHaltingNumber(s) * ARAC_BOYU
             if kuyruk > max_kuyruk:
                 max_kuyruk = kuyruk
+        # Komsu kavsaga tasma: bir ic serit sona bir arac kalacak kadar dolduysa
+        if any(traci.lane.getLastStepHaltingNumber(s) * ARAC_BOYU >= uz - ARAC_BOYU
+               for s, uz in ic_seritler.items()):
+            tasma_suresi += 1
 
     # Simulasyon bittiginde hala aga girememis araclar
     giremeyenler = [a for a in traci.simulation.getPendingVehicles()
@@ -170,10 +208,11 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
         "sol_oran": sol_oran, "sag_oran": sag_oran,
         "kaza_suresi": kaza_suresi, "kaza_konumu": kaza_konumu,
         "kaza_serit": kaza_serit, "serit_kapali": serit_kapali,
-        "kontrol": kontrol, "seed": seed,
+        "ag": ag, "kontrol": kontrol, "seed": seed,
         "gecikme": round(d, 2), "max_kuyruk": round(q, 1),
         "max_bekleme": round(w, 1), "kuyruk_esigi": round(L, 1),
         "giremeyen": len(giremeyenler), "arac_sayisi": len(gecikmeler),
+        "tasma_suresi": tasma_suresi,
         "kritiklik": round(r, 3), "neden": neden, "basarisiz": r < 0,
     }
 
@@ -182,7 +221,7 @@ def senaryo_degerlendir(ana_talep, yan_talep, sol_oran, sag_oran,
                         kontrol, seedler=(1, 2, 3, 4, 5), **olay):
     """
     Ayni senaryoyu birden fazla seed ile calistirir (Adim 5).
-    olay: kaza_suresi, kaza_konumu, kaza_serit, serit_kapali (istege bagli)
+    olay: kaza_suresi, kaza_konumu, kaza_serit, serit_kapali, ag (istege bagli)
     """
     kosular = [tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, s, **olay)
                for s in seedler]
@@ -191,10 +230,11 @@ def senaryo_degerlendir(ana_talep, yan_talep, sol_oran, sag_oran,
         "ana_talep": ana_talep, "yan_talep": yan_talep,
         "sol_oran": sol_oran, "sag_oran": sag_oran, "kontrol": kontrol,
         **{k: kosular[0][k] for k in ("kaza_suresi", "kaza_konumu",
-                                      "kaza_serit", "serit_kapali")},
+                                      "kaza_serit", "serit_kapali", "ag")},
         "tekrar": len(kosular),
         "ort_gecikme": round(sum(k["gecikme"] for k in kosular) / len(kosular), 2),
         "ort_kritiklik": round(sum(k["kritiklik"] for k in kosular) / len(kosular), 3),
+        "ort_tasma_suresi": round(sum(k["tasma_suresi"] for k in kosular) / len(kosular), 1),
         "basarisiz_oran": basarisiz_oran,
         "basarisiz": basarisiz_oran >= 0.5,
     }
