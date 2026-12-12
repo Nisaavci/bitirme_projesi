@@ -19,24 +19,44 @@ YAN_YOL = ["N", "S"]
 
 SURE = 3600  # simulasyon suresi (sn)
 
+ARAC_TIPI = ('<vType id="arac" length="5" minGap="2.5" maxSpeed="13.89" '
+             'accel="2.6" decel="4.5" sigma="0.5"')
 
-def senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran, dosya):
+
+def arac_tipleri(tikama_orani):
+    """
+    Arac tipi tanimlari ve akislarda kullanilacak tip adi.
+
+    tikama_orani: kavsagi tikayan surucu orani (0-1). Bu suruculer, kavsagin
+    obur tarafinda yer olmasa bile yesilde kavsaga girer ve ortada kalabilir
+    (SUMO: jmIgnoreKeepClearTime=0). 0 ise tum suruculer kavsagi bos birakir.
+    """
+    if tikama_orani <= 0:
+        return [f"    {ARAC_TIPI}/>"], "arac"
+    return [
+        '    <vTypeDistribution id="suruculer">',
+        f'        {ARAC_TIPI} probability="{1 - tikama_orani:.4f}"/>',
+        f'        {ARAC_TIPI.replace(chr(34) + "arac" + chr(34), chr(34) + "arac_tikayan" + chr(34))} '
+        f'jmIgnoreKeepClearTime="0" color="255,140,0" probability="{tikama_orani:.4f}"/>',
+        '    </vTypeDistribution>',
+    ], "suruculer"
+
+
+def senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran, dosya, tikama_orani=0):
     """
     ana_talep : ana yolun her yonunden saatte gelen arac sayisi
     yan_talep : yan yolun her yonunden saatte gelen arac sayisi
     sol_oran  : sola donen araclarin orani (0-1)
     sag_oran  : saga donen araclarin orani (0-1)
     dosya     : yazilacak .rou.xml dosyasinin yolu
+    tikama_orani : kavsagi tikayan surucu orani (0-1)
     """
     if sol_oran + sag_oran > 1:
         raise ValueError("Sol + sag donus orani 1'i gecemez.")
     duz_oran = 1 - sol_oran - sag_oran
 
-    satirlar = [
-        "<routes>",
-        '    <vType id="arac" length="5" minGap="2.5" maxSpeed="13.89" '
-        'accel="2.6" decel="4.5" sigma="0.5"/>',
-    ]
+    tipler, tip = arac_tipleri(tikama_orani)
+    satirlar = ["<routes>"] + tipler
 
     for yon, (giris, duz, sol, sag) in HAREKETLER.items():
         talep = ana_talep if yon in ANA_YOL else yan_talep
@@ -49,7 +69,7 @@ def senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran, dosya):
             # Saniyede ortalama arac sayisi; exp(...) = rastgele (Poisson) gelis
             saniyede = arac_saat / 3600
             satirlar.append(
-                f'    <flow id="{yon}_{ad}" type="arac" from="{giris}" to="{cikis}" '
+                f'    <flow id="{yon}_{ad}" type="{tip}" from="{giris}" to="{cikis}" '
                 f'begin="0" end="{SURE}" period="exp({saniyede:.6f})" '
                 f'departLane="best" departSpeed="max"/>'
             )
@@ -72,7 +92,7 @@ def _yol(dugumler):
     return [f"{a}2{b}" for a, b in zip(dugumler, dugumler[1:])]
 
 
-def koridor_senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran, dosya):
+def koridor_senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran, dosya, tikama_orani=0):
     """
     Uc kavsakli koridor icin arac akisi dosyasi uretir.
 
@@ -110,17 +130,14 @@ def koridor_senaryo_uret(ana_talep, yan_talep, sol_oran, sag_oran, dosya):
             akislar.append((f"yan_{x}{gelis}_sol", [giris] + sol_yol, yan_talep * sol_oran))
             akislar.append((f"yan_{x}{gelis}_sag", [giris] + sag_yol, yan_talep * sag_oran))
 
-    satirlar = [
-        "<routes>",
-        '    <vType id="arac" length="5" minGap="2.5" maxSpeed="13.89" '
-        'accel="2.6" decel="4.5" sigma="0.5"/>',
-    ]
+    tipler, tip = arac_tipleri(tikama_orani)
+    satirlar = ["<routes>"] + tipler
     for ad, yollar, arac_saat in akislar:
         if arac_saat <= 0:
             continue
         satirlar.append(f'    <route id="r_{ad}" edges="{" ".join(yollar)}"/>')
         satirlar.append(
-            f'    <flow id="{ad}" type="arac" route="r_{ad}" begin="0" end="{SURE}" '
+            f'    <flow id="{ad}" type="{tip}" route="r_{ad}" begin="0" end="{SURE}" '
             f'period="exp({arac_saat / 3600:.6f})" departLane="best" departSpeed="max"/>')
     satirlar.append("</routes>")
     Path(dosya).parent.mkdir(parents=True, exist_ok=True)

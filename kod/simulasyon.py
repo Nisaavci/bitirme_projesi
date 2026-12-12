@@ -100,11 +100,12 @@ def engel_koy(arac_id, yol, serit, konum, boy, sure):
 
 def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
              kaza_suresi=0, kaza_konumu=60, kaza_serit=1, serit_kapali=False,
-             ag="kavsak"):
+             ag="kavsak", tikama_orani=0):
     """
     Bir senaryoyu tek bir seed ile calistirir ve olcumleri dondurur.
 
     ag           : "kavsak" (tek kavsak) veya "koridor" (uc kavsak)
+    tikama_orani : kavsagi tikayan (yer yokken kavsaga giren) surucu orani (0-1)
     kaza_suresi  : kazanin suresi (sn); 0 = kaza yok
     kaza_konumu  : kazanin kavsaktan uzakligi (m)
     kaza_serit   : kazanin kapattigi serit sayisi (1 = sag serit, 2 = yolun tamami)
@@ -113,7 +114,7 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
     A = AGLAR[ag]
     gecici = Path(tempfile.mkdtemp())
     rota = A["senaryo"](ana_talep, yan_talep, sol_oran, sag_oran,
-                        gecici / "senaryo.rou.xml")
+                        gecici / "senaryo.rou.xml", tikama_orani)
     tripinfo = gecici / "tripinfo.xml"
 
     komut = [
@@ -208,7 +209,7 @@ def tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, seed,
         "sol_oran": sol_oran, "sag_oran": sag_oran,
         "kaza_suresi": kaza_suresi, "kaza_konumu": kaza_konumu,
         "kaza_serit": kaza_serit, "serit_kapali": serit_kapali,
-        "ag": ag, "kontrol": kontrol, "seed": seed,
+        "ag": ag, "tikama_orani": tikama_orani, "kontrol": kontrol, "seed": seed,
         "gecikme": round(d, 2), "max_kuyruk": round(q, 1),
         "max_bekleme": round(w, 1), "kuyruk_esigi": round(L, 1),
         "giremeyen": len(giremeyenler), "arac_sayisi": len(gecikmeler),
@@ -221,7 +222,7 @@ def senaryo_degerlendir(ana_talep, yan_talep, sol_oran, sag_oran,
                         kontrol, seedler=(1, 2, 3, 4, 5), **olay):
     """
     Ayni senaryoyu birden fazla seed ile calistirir (Adim 5).
-    olay: kaza_suresi, kaza_konumu, kaza_serit, serit_kapali, ag (istege bagli)
+    olay: kaza_suresi, kaza_konumu, kaza_serit, serit_kapali, ag, tikama_orani
     """
     kosular = [tek_kosu(ana_talep, yan_talep, sol_oran, sag_oran, kontrol, s, **olay)
                for s in seedler]
@@ -230,7 +231,8 @@ def senaryo_degerlendir(ana_talep, yan_talep, sol_oran, sag_oran,
         "ana_talep": ana_talep, "yan_talep": yan_talep,
         "sol_oran": sol_oran, "sag_oran": sag_oran, "kontrol": kontrol,
         **{k: kosular[0][k] for k in ("kaza_suresi", "kaza_konumu",
-                                      "kaza_serit", "serit_kapali", "ag")},
+                                      "kaza_serit", "serit_kapali", "ag",
+                                      "tikama_orani")},
         "tekrar": len(kosular),
         "ort_gecikme": round(sum(k["gecikme"] for k in kosular) / len(kosular), 2),
         "ort_kritiklik": round(sum(k["kritiklik"] for k in kosular) / len(kosular), 3),

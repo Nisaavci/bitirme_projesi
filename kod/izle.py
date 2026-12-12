@@ -7,6 +7,7 @@ Ornek kullanim:
   python kod\\izle.py --olay serit --talep 1000
   python kod\\izle.py --olay yok --talep 1000 --kontrol sabit
   python kod\\izle.py --ag koridor --olay kaza_tam --talep 800 --sure 900
+  python kod\\izle.py --ag koridor --olay kaza_tam --talep 800 --sure 900 --tikama 0.3
 
 Kaza aninin oncesi ve sonrasi yavaslatilarak gosterilir; diger kisimlar hizli
 gecer. --ekran verilirse belirli anlarda sekiller klasorune goruntu kaydedilir.
@@ -52,6 +53,8 @@ def main():
     p.add_argument("--kontrol", choices=KONTROL_ADLARI, default="aracalgilamali")
     p.add_argument("--sure", type=int, default=300, help="kaza suresi (sn)")
     p.add_argument("--konum", type=int, default=60, help="kazanin kavsaga uzakligi (m)")
+    p.add_argument("--tikama", type=float, default=0.0,
+                   help="kavsagi tikayan surucu orani (0-1); bu araclar turuncu gorunur")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--yavas", type=float, default=0.1,
                    help="yavas kisimda adim basina bekleme (sn)")
@@ -60,7 +63,7 @@ def main():
 
     A = AGLAR[a.ag]
     rota = PROJE / "senaryolar" / "izle.rou.xml"
-    A["senaryo"](a.talep, round(a.talep * 0.4), a.sol, 0.10, rota)
+    A["senaryo"](a.talep, round(a.talep * 0.4), a.sol, 0.10, rota, a.tikama)
 
     traci.start(["sumo-gui", "-n", str(A["ag"]), "-r", str(rota),
                  "-a", str(A["kontroller"][a.kontrol]), "-e", str(SURE),
@@ -101,7 +104,8 @@ def main():
                           KAZA_BOYU, a.sure)
             print(f"t={t:.0f} sn: KAZA! {serit_sayisi} serit, {a.sure} sn boyunca kapali.")
         if a.ekran and t in anlar:
-            dosya = PROJE / "sekiller" / f"gui_{a.ag}_{anlar[t]}_{a.kontrol}_{a.talep}.png"
+            ek = f"_tikama{int(a.tikama * 100)}" if a.tikama > 0 else ""
+            dosya = PROJE / "sekiller" / f"gui_{a.ag}_{anlar[t]}_{a.kontrol}_{a.talep}{ek}.png"
             traci.gui.screenshot(GORUNUM, str(dosya), width=1600, height=800)
             print("Ekran goruntusu:", dosya)
         traci.simulationStep()

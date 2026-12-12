@@ -1,67 +1,70 @@
 <routes>
-    <vType id="arac" length="5" minGap="2.5" maxSpeed="13.89" accel="2.6" decel="4.5" sigma="0.5"/>
+    <vTypeDistribution id="suruculer">
+        <vType id="arac" length="5" minGap="2.5" maxSpeed="13.89" accel="2.6" decel="4.5" sigma="0.5" probability="0.7000"/>
+        <vType id="arac_tikayan" length="5" minGap="2.5" maxSpeed="13.89" accel="2.6" decel="4.5" sigma="0.5" jmIgnoreKeepClearTime="0" color="255,140,0" probability="0.3000"/>
+    </vTypeDistribution>
     <route id="r_ana_dogu_A_sol" edges="W2A A2AN"/>
-    <flow id="ana_dogu_A_sol" type="arac" route="r_ana_dogu_A_sol" begin="0" end="3600" period="exp(0.011111)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_A_sol" type="suruculer" route="r_ana_dogu_A_sol" begin="0" end="3600" period="exp(0.011111)" departLane="best" departSpeed="max"/>
     <route id="r_ana_dogu_A_sag" edges="W2A A2AS"/>
-    <flow id="ana_dogu_A_sag" type="arac" route="r_ana_dogu_A_sag" begin="0" end="3600" period="exp(0.022222)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_A_sag" type="suruculer" route="r_ana_dogu_A_sag" begin="0" end="3600" period="exp(0.022222)" departLane="best" departSpeed="max"/>
     <route id="r_ana_dogu_B_sol" edges="W2A A2B B2BN"/>
-    <flow id="ana_dogu_B_sol" type="arac" route="r_ana_dogu_B_sol" begin="0" end="3600" period="exp(0.009444)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_B_sol" type="suruculer" route="r_ana_dogu_B_sol" begin="0" end="3600" period="exp(0.009444)" departLane="best" departSpeed="max"/>
     <route id="r_ana_dogu_B_sag" edges="W2A A2B B2BS"/>
-    <flow id="ana_dogu_B_sag" type="arac" route="r_ana_dogu_B_sag" begin="0" end="3600" period="exp(0.018889)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_B_sag" type="suruculer" route="r_ana_dogu_B_sag" begin="0" end="3600" period="exp(0.018889)" departLane="best" departSpeed="max"/>
     <route id="r_ana_dogu_C_sol" edges="W2A A2B B2C C2CN"/>
-    <flow id="ana_dogu_C_sol" type="arac" route="r_ana_dogu_C_sol" begin="0" end="3600" period="exp(0.008028)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_C_sol" type="suruculer" route="r_ana_dogu_C_sol" begin="0" end="3600" period="exp(0.008028)" departLane="best" departSpeed="max"/>
     <route id="r_ana_dogu_C_sag" edges="W2A A2B B2C C2CS"/>
-    <flow id="ana_dogu_C_sag" type="arac" route="r_ana_dogu_C_sag" begin="0" end="3600" period="exp(0.016056)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_C_sag" type="suruculer" route="r_ana_dogu_C_sag" begin="0" end="3600" period="exp(0.016056)" departLane="best" departSpeed="max"/>
     <route id="r_ana_dogu_duz" edges="W2A A2B B2C C2E"/>
-    <flow id="ana_dogu_duz" type="arac" route="r_ana_dogu_duz" begin="0" end="3600" period="exp(0.136472)" departLane="best" departSpeed="max"/>
+    <flow id="ana_dogu_duz" type="suruculer" route="r_ana_dogu_duz" begin="0" end="3600" period="exp(0.136472)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_C_sol" edges="E2C C2CS"/>
-    <flow id="ana_bati_C_sol" type="arac" route="r_ana_bati_C_sol" begin="0" end="3600" period="exp(0.011111)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_C_sol" type="suruculer" route="r_ana_bati_C_sol" begin="0" end="3600" period="exp(0.011111)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_C_sag" edges="E2C C2CN"/>
-    <flow id="ana_bati_C_sag" type="arac" route="r_ana_bati_C_sag" begin="0" end="3600" period="exp(0.022222)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_C_sag" type="suruculer" route="r_ana_bati_C_sag" begin="0" end="3600" period="exp(0.022222)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_B_sol" edges="E2C C2B B2BS"/>
-    <flow id="ana_bati_B_sol" type="arac" route="r_ana_bati_B_sol" begin="0" end="3600" period="exp(0.009444)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_B_sol" type="suruculer" route="r_ana_bati_B_sol" begin="0" end="3600" period="exp(0.009444)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_B_sag" edges="E2C C2B B2BN"/>
-    <flow id="ana_bati_B_sag" type="arac" route="r_ana_bati_B_sag" begin="0" end="3600" period="exp(0.018889)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_B_sag" type="suruculer" route="r_ana_bati_B_sag" begin="0" end="3600" period="exp(0.018889)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_A_sol" edges="E2C C2B B2A A2AS"/>
-    <flow id="ana_bati_A_sol" type="arac" route="r_ana_bati_A_sol" begin="0" end="3600" period="exp(0.008028)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_A_sol" type="suruculer" route="r_ana_bati_A_sol" begin="0" end="3600" period="exp(0.008028)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_A_sag" edges="E2C C2B B2A A2AN"/>
-    <flow id="ana_bati_A_sag" type="arac" route="r_ana_bati_A_sag" begin="0" end="3600" period="exp(0.016056)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_A_sag" type="suruculer" route="r_ana_bati_A_sag" begin="0" end="3600" period="exp(0.016056)" departLane="best" departSpeed="max"/>
     <route id="r_ana_bati_duz" edges="E2C C2B B2A A2W"/>
-    <flow id="ana_bati_duz" type="arac" route="r_ana_bati_duz" begin="0" end="3600" period="exp(0.136472)" departLane="best" departSpeed="max"/>
+    <flow id="ana_bati_duz" type="suruculer" route="r_ana_bati_duz" begin="0" end="3600" period="exp(0.136472)" departLane="best" departSpeed="max"/>
     <route id="r_yan_AN_duz" edges="AN2A A2AS"/>
-    <flow id="yan_AN_duz" type="arac" route="r_yan_AN_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
+    <flow id="yan_AN_duz" type="suruculer" route="r_yan_AN_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
     <route id="r_yan_AN_sol" edges="AN2A A2B B2C C2E"/>
-    <flow id="yan_AN_sol" type="arac" route="r_yan_AN_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
+    <flow id="yan_AN_sol" type="suruculer" route="r_yan_AN_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
     <route id="r_yan_AN_sag" edges="AN2A A2W"/>
-    <flow id="yan_AN_sag" type="arac" route="r_yan_AN_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
+    <flow id="yan_AN_sag" type="suruculer" route="r_yan_AN_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
     <route id="r_yan_AS_duz" edges="AS2A A2AN"/>
-    <flow id="yan_AS_duz" type="arac" route="r_yan_AS_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
+    <flow id="yan_AS_duz" type="suruculer" route="r_yan_AS_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
     <route id="r_yan_AS_sol" edges="AS2A A2W"/>
-    <flow id="yan_AS_sol" type="arac" route="r_yan_AS_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
+    <flow id="yan_AS_sol" type="suruculer" route="r_yan_AS_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
     <route id="r_yan_AS_sag" edges="AS2A A2B B2C C2E"/>
-    <flow id="yan_AS_sag" type="arac" route="r_yan_AS_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
+    <flow id="yan_AS_sag" type="suruculer" route="r_yan_AS_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
     <route id="r_yan_BN_duz" edges="BN2B B2BS"/>
-    <flow id="yan_BN_duz" type="arac" route="r_yan_BN_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
+    <flow id="yan_BN_duz" type="suruculer" route="r_yan_BN_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
     <route id="r_yan_BN_sol" edges="BN2B B2C C2E"/>
-    <flow id="yan_BN_sol" type="arac" route="r_yan_BN_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
+    <flow id="yan_BN_sol" type="suruculer" route="r_yan_BN_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
     <route id="r_yan_BN_sag" edges="BN2B B2A A2W"/>
-    <flow id="yan_BN_sag" type="arac" route="r_yan_BN_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
+    <flow id="yan_BN_sag" type="suruculer" route="r_yan_BN_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
     <route id="r_yan_BS_duz" edges="BS2B B2BN"/>
-    <flow id="yan_BS_duz" type="arac" route="r_yan_BS_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
+    <flow id="yan_BS_duz" type="suruculer" route="r_yan_BS_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
     <route id="r_yan_BS_sol" edges="BS2B B2A A2W"/>
-    <flow id="yan_BS_sol" type="arac" route="r_yan_BS_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
+    <flow id="yan_BS_sol" type="suruculer" route="r_yan_BS_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
     <route id="r_yan_BS_sag" edges="BS2B B2C C2E"/>
-    <flow id="yan_BS_sag" type="arac" route="r_yan_BS_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
+    <flow id="yan_BS_sag" type="suruculer" route="r_yan_BS_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
     <route id="r_yan_CN_duz" edges="CN2C C2CS"/>
-    <flow id="yan_CN_duz" type="arac" route="r_yan_CN_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
+    <flow id="yan_CN_duz" type="suruculer" route="r_yan_CN_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
     <route id="r_yan_CN_sol" edges="CN2C C2E"/>
-    <flow id="yan_CN_sol" type="arac" route="r_yan_CN_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
+    <flow id="yan_CN_sol" type="suruculer" route="r_yan_CN_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
     <route id="r_yan_CN_sag" edges="CN2C C2B B2A A2W"/>
-    <flow id="yan_CN_sag" type="arac" route="r_yan_CN_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
+    <flow id="yan_CN_sag" type="suruculer" route="r_yan_CN_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
     <route id="r_yan_CS_duz" edges="CS2C C2CN"/>
-    <flow id="yan_CS_duz" type="arac" route="r_yan_CS_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
+    <flow id="yan_CS_duz" type="suruculer" route="r_yan_CS_duz" begin="0" end="3600" period="exp(0.075556)" departLane="best" departSpeed="max"/>
     <route id="r_yan_CS_sol" edges="CS2C C2B B2A A2W"/>
-    <flow id="yan_CS_sol" type="arac" route="r_yan_CS_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
+    <flow id="yan_CS_sol" type="suruculer" route="r_yan_CS_sol" begin="0" end="3600" period="exp(0.004444)" departLane="best" departSpeed="max"/>
     <route id="r_yan_CS_sag" edges="CS2C C2E"/>
-    <flow id="yan_CS_sag" type="arac" route="r_yan_CS_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
+    <flow id="yan_CS_sag" type="suruculer" route="r_yan_CS_sag" begin="0" end="3600" period="exp(0.008889)" departLane="best" departSpeed="max"/>
 </routes>
