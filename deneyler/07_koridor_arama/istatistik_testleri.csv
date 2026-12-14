@@ -1,0 +1,17 @@
+olcut,test,karsilastirma,istatistik,p,anlamli_(p<0.05)
+bulunan_basarisiz,Kruskal-Wallis (4 yontem),hepsi,48.756,1.47e-10,True
+bulunan_basarisiz,Mann-Whitney U,lhs - rastgele,112.5,1.77e-02,True
+bulunan_basarisiz,Mann-Whitney U,bayesci - rastgele,383.0,7.66e-07,True
+bulunan_basarisiz,Mann-Whitney U,evrimsel - rastgele,350.5,4.82e-05,True
+cesitlilik,Kruskal-Wallis (4 yontem),hepsi,8.954,2.99e-02,True
+cesitlilik,Mann-Whitney U,lhs - rastgele,148.5,1.60e-01,False
+cesitlilik,Mann-Whitney U,bayesci - rastgele,95.0,4.32e-03,True
+cesitlilik,Mann-Whitney U,evrimsel - rastgele,145.0,1.37e-01,False
+ilk_basarisizlik_sim,Kruskal-Wallis (4 yontem),hepsi,1.338,7.20e-01,False
+ilk_basarisizlik_sim,Mann-Whitney U,lhs - rastgele,181.5,6.16e-01,False
+ilk_basarisizlik_sim,Mann-Whitney U,bayesci - rastgele,216.0,6.68e-01,False
+ilk_basarisizlik_sim,Mann-Whitney U,evrimsel - rastgele,220.0,5.90e-01,False
+sinir_dogrulugu,Kruskal-Wallis (4 yontem),hepsi,25.908,9.97e-06,True
+sinir_dogrulugu,Mann-Whitney U,lhs - rastgele,305.5,4.36e-03,True
+sinir_dogrulugu,Mann-Whitney U,bayesci - rastgele,101.0,7.56e-03,True
+sinir_dogrulugu,Mann-Whitney U,evrimsel - rastgele,112.0,1.78e-02,True
