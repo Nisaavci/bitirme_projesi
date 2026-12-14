@@ -120,6 +120,25 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Gelecek çalışma önerisi: önce LHS ile uzayı kapla, sonra Bayesçi ile kritik bölgelere yoğunlaş (karma strateji).
 - 2 değişkenli uzayda (Deney 03) farklar küçük ve tutarsızdı; 6 değişkende büyük ve anlamlı → değişken sayısı arttıkça akıllı aramanın değeri artıyor.
 
+### B22. Kaza süresi ve konumu en güvenilir "kurtarıcı" değişkenler (Deney 08)
+- Deney 07'nin bulduğu, sınıra yakın ve birbirinden farklı 8 başarısız senaryoda her değişken tek tek güvenli yöne değiştirildi.
+- Kaç senaryoyu tek başına düzeltebildi (zaten güvenli uçta olanlar hariç): kaza süresi 8/8 · kaza konumu 6/6 · ana yol talebi 5/7 · sola dönüş 4/6 · tıkayan sürücü 4/7 · yan yol talebi 3/7.
+- Veri: `deneyler/08_koridor_karsi_olgusal/` · Grafik: `sekiller/karsi_olgusal_koridor`
+
+### B23. Kaza kavşağa yakınsa talebi azaltmak işe yaramıyor (Deney 08)
+- Kazanın kavşağa uzaklığı 23–40 m olan senaryolar (S2, S4, S5): ana/yan yol talebi ve sola dönüş ile düzeltilemiyor; yalnızca kaza süresi ya da kazanın uzaklığı düzeltiyor.
+- S2: ana yol talebi aralığın en altında (306 araç/saat) olduğu hâlde başarısız; kaza 31 m → ~102 m'ye uzaklaşırsa ya da süresi 471 → ~306 sn'ye inerse düzeliyor.
+- S4: kaza 23 m → ~54 m'ye uzaklaşırsa (aralığın %14'ü) düzeliyor; talep ve sürücü davranışı etkisiz.
+- Sonuç: kazanın yeri en az süresi kadar belirleyici. Kavşağa yakın kazada kuyruk için alan kalmıyor, kavşak hemen kilitleniyor.
+
+### B24. Kavşağı tıkayan sürücüler kök neden değil, güçlendirici (Deney 08)
+- Tıkayan sürücü oranını sıfıra indirmek 7 senaryonun yalnızca 4'ünü düzeltiyor; S2, S4 ve S6'da (S6'da oran 0,96) işe yaramıyor.
+- Sürücü davranışı başarısızlığı derinleştiriyor ama tek başına ortadan kaldıramıyor.
+
+### B25. Sınıra yakın senaryolar çok küçük değişikliklerle tersine dönüyor (Deney 08)
+- S1, S3, S7, S8'de en az bir değişkende aralığın %1–2'si kadar değişiklik yeterli (ör. S1: ana yol talebi 857 → 850; S8: 331 → 325).
+- Sistem bu bölgede kırılgan: talepteki ya da kaza süresindeki küçük dalgalanmalar sonucu değiştiriyor. Bu senaryoların 5 seed'in çoğunluk kararıyla başarısız sayılıp ortalama kritikliğinin pozitif çıkması da bunu gösteriyor.
+
 ---
 
 ## Yöntemle ilgili kararlar (yöntem bölümü için)
