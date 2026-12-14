@@ -92,6 +92,34 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - %30 tıkayan sürücüde adaptif yöntemlerin dolaylı sınırı belirgin şekilde aşağı iniyor (ör. araç algılamalı, 900 araç/saat: ~4 dk → ~3 dk); sabit zamanlıda değişim az.
 - Gecikme temelli ve araç algılamalı birbirine yakın; gecikme temelli orta-yüksek talepte, kısa kazalarda biraz daha dayanıklı.
 
+### B18. 6 değişkenli uzayda Bayesçi arama rastgelenin ~2 katı kritik senaryo buluyor (Deney 07)
+- Koridor, 6 değişken, bütçe 200 simülasyon (40 senaryo × 5 seed), her yöntem 20 tekrar. Referans kümesinde başarısız oran %30.
+- Bulunan başarısız senaryo (ort. ± std): Bayesçi 28,95 ± 5,78 · evrimsel 24,40 ± 6,52 · rastgele 14,95 ± 3,35 · LHS 12,60 ± 1,79.
+- Kruskal-Wallis p = 1,5·10⁻¹⁰. Bayesçi–rastgele p = 7,7·10⁻⁷; evrimsel–rastgele p = 4,8·10⁻⁵ (Mann-Whitney U).
+- LHS rastgeleden az buluyor (p = 0,018; Bonferroni düzeltmesiyle α = 0,0167 sınırında, kesin anlamlı değil).
+- Fark ~60. simülasyondan sonra açılıyor (Bayesçi ilk 10 senaryoyu rastgele seçiyor) → bütçe çok küçükse akıllı yöntemlerin avantajı yok.
+- Evrimsel arama tek kavşaktaki deneye göre çok daha tutarlı: bütçe ve nesil sayısı arttı.
+- Veri: `deneyler/07_koridor_arama/` · Grafik: `sekiller/arama_koridor_butce`, `sekiller/arama_koridor_olcutler`
+
+### B19. Ödünleşim: Bayesçi çok bulur ama aynı yerde bulur (Deney 07)
+- Çeşitlilik (64 bölgeden kaçına dağıldığı): rastgele 11,6 · LHS 10,35 · evrimsel 10,25 · Bayesçi 8,80.
+- Bayesçi–rastgele p = 0,004: Bayesçi anlamlı derecede daha az çeşitli. Kruskal-Wallis p = 0,030.
+- Bayesçi bir kritik bölge bulunca oraya yoğunlaşıyor; bulduğu senaryolar birbirine benziyor.
+
+### B20. Sınırı haritalamada en iyi LHS (Deney 07)
+- Sınır doğruluğu: LHS 0,804 · rastgele 0,775 · evrimsel 0,732 · Bayesçi 0,718. Kruskal-Wallis p = 1,0·10⁻⁵.
+- LHS–rastgele p = 0,004 (LHS daha iyi); Bayesçi–rastgele p = 0,008 (Bayesçi daha kötü).
+- DİKKAT: "her şey güvenli" diyen boş model 0,70 alır (senaryoların %70'i güvenli). Bayesçinin 0,718'i bu tabana çok yakın; doğruluğu makalede bu taban değerle birlikte ver.
+
+### B21. İlk başarısızlığı bulma hızında fark yok (Deney 07)
+- Ortalama 14–23 simülasyon (3–5 senaryo); Kruskal-Wallis p = 0,72.
+- Sebep: başarısızlık uzayın %30'unda; bu kadar yaygın başarısızlığı bulmak için akıllı yönteme gerek yok. Nadir başarısızlıkta (ör. %2) bu ölçüt ayırt edici olur.
+
+### Genel sonuç (B18–B21): Arama yöntemi amaca göre seçilmeli
+- Çok sayıda kritik senaryo → Bayesçi. Farklı türde zayıflıklar → rastgele / LHS. Sınırı haritalamak → LHS.
+- Gelecek çalışma önerisi: önce LHS ile uzayı kapla, sonra Bayesçi ile kritik bölgelere yoğunlaş (karma strateji).
+- 2 değişkenli uzayda (Deney 03) farklar küçük ve tutarsızdı; 6 değişkende büyük ve anlamlı → değişken sayısı arttıkça akıllı aramanın değeri artıyor.
+
 ---
 
 ## Yöntemle ilgili kararlar (yöntem bölümü için)
@@ -101,3 +129,5 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Kaza ve şerit kapanması: duran "engel" araçlarıyla modellendi.
 - Kontrol dosyaları ağdan otomatik üretiliyor (`kontrol_uret.py`), elle yazılanlarla birebir aynı.
 - Kısıt: Sabit zamanlı kontrolde kavşaklar arası koordinasyon (yeşil dalga) yok, offset = 0.
+- İstatistik: yöntemler arası fark Kruskal-Wallis, rastgeleye göre fark Mann-Whitney U (çift yönlü). Her ölçütte 3 karşılaştırma olduğu için Bonferroni düzeltmesiyle α = 0,05 / 3 ≈ 0,0167 kullanılabilir.
+- Deney 07 arama uzayı aralıkları, rastgele senaryonun başarısız olma olasılığı ~%25–30 olacak şekilde seçildi (referans kümesinde %30).
