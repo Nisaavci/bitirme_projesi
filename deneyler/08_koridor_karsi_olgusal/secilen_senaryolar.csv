@@ -1,0 +1,9 @@
+senaryo,ana_talep,yan_talep,sol_oran,kaza_suresi,kaza_konumu,tikama_orani,kritiklik,yontem,tekrar
+S1,857,110,0.114,474,247,0.584,0.151,bayesci,8
+S2,306,394,0.207,471,31,0.207,-0.83,rastgele,6
+S3,957,380,0.157,52,40,0.816,0.05,bayesci,18
+S4,408,117,0.066,314,23,0.919,-0.423,evrimsel,12
+S5,957,165,0.004,350,23,0.018,-0.887,lhs,16
+S6,949,390,0.004,518,246,0.957,-0.887,rastgele,0
+S7,939,341,0.219,314,231,0.047,0.067,rastgele,7
+S8,331,387,0.109,569,201,0.866,0.103,evrimsel,4
