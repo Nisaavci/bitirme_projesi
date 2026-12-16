@@ -40,7 +40,7 @@ KONTROL = "aracalgilamali"       # aranan sistem
 SEEDLER = (1, 2, 3, 4, 5)        # her senaryo icin simulasyon tekrarlari
 BUTCE = 100                      # toplam simulasyon sayisi (seedler dahil)
 SENARYO_SAYISI = BUTCE // len(SEEDLER)   # = 20 senaryo
-TEKRARLAR = range(5)             # her yontem 5 farkli arama tohumuyla
+TEKRARLAR = range(20)            # her yontem 20 farkli arama tohumuyla (once 5 idi)
 YONTEMLER = ["rastgele", "lhs", "bayesci", "evrimsel"]
 
 # Arama uzayi (Deney 02 ile ayni, karsilastirilabilsin diye)

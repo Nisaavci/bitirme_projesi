@@ -1,0 +1,13 @@
+olcut,test,karsilastirma,istatistik,p,anlamli_(p<0.05)
+bulunan_basarisiz,Kruskal-Wallis (4 yontem),hepsi,39.152,1.61e-08,True
+bulunan_basarisiz,Mann-Whitney U,lhs - rastgele,251.5,1.57e-01,False
+bulunan_basarisiz,Mann-Whitney U,bayesci - rastgele,391.0,2.03e-07,True
+bulunan_basarisiz,Mann-Whitney U,evrimsel - rastgele,281.5,2.73e-02,True
+ilk_basarisizlik_sim,Kruskal-Wallis (4 yontem),hepsi,2.522,4.71e-01,False
+ilk_basarisizlik_sim,Mann-Whitney U,lhs - rastgele,203.0,9.45e-01,False
+ilk_basarisizlik_sim,Mann-Whitney U,bayesci - rastgele,235.5,3.30e-01,False
+ilk_basarisizlik_sim,Mann-Whitney U,evrimsel - rastgele,243.0,2.38e-01,False
+sinir_dogrulugu,Kruskal-Wallis (4 yontem),hepsi,8.476,3.71e-02,True
+sinir_dogrulugu,Mann-Whitney U,lhs - rastgele,210.5,7.85e-01,False
+sinir_dogrulugu,Mann-Whitney U,bayesci - rastgele,186.0,7.12e-01,False
+sinir_dogrulugu,Mann-Whitney U,evrimsel - rastgele,128.5,5.36e-02,False
