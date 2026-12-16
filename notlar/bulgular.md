@@ -81,7 +81,9 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Veri: `deneyler/06_koridor_harita/` · Grafik: `sekiller/koridor_harita_kritiklik`, `sekiller/koridor_harita_kritiklik_dolayli`
 
 ### B15. Adaptif kontrolün üstünlüğü kaza uzadıkça kayboluyor (Deney 06, dolaylı etki, tıkama 0)
-- Dayanılan talep (sabit → araç algılamalı): kaza yok ~680 → ~1000 (+%47); 4 dk ~650 → ~900 (+%38); 6 dk ~450 → ~500 (+%11).
+- Hesaplanan değerler (temel eşikler 80/180; "ilk başarısızlıktan önceki en yüksek talep", 100 araç/saat adımlı ızgara): adaptifin üstünlüğü kaza yok %43 · 2 dk %43 · 4 dk %17 · 6 dk %25 · 8 dk ve üstü tanımsız (iki yöntem de en düşük talepte başarısız).
+- DÜZELTME: Önceki notta yazan +%47 / +%38 / +%11 değerleri haritadan göz kararı okunmuştu; makalede yukarıdaki hesaplanan değerleri kullan (`deneyler/09_duyarlilik_esik/deney06_sinirlar.csv`).
+- Eğilim azalan ama düzgün değil (4 dk → 6 dk'da küçük artış): ızgara adımı 100 araç/saat olduğu için yüzdeler sıçramalı.
 - Adaptif kontrol en çok ihtiyaç duyulan anda avantajını yitiriyor.
 
 ### B16. Dolaylı başarısızlık taşmadan önce başlıyor (Deney 06)
@@ -138,6 +140,17 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 ### B25. Sınıra yakın senaryolar çok küçük değişikliklerle tersine dönüyor (Deney 08)
 - S1, S3, S7, S8'de en az bir değişkende aralığın %1–2'si kadar değişiklik yeterli (ör. S1: ana yol talebi 857 → 850; S8: 331 → 325).
 - Sistem bu bölgede kırılgan: talepteki ya da kaza süresindeki küçük dalgalanmalar sonucu değiştiriyor. Bu senaryoların 5 seed'in çoğunluk kararıyla başarısız sayılıp ortalama kritikliğinin pozitif çıkması da bunu gösteriyor.
+
+---
+
+## Duyarlılık ve sağlamlık analizleri
+
+### B26. Bulgular başarısızlık eşiklerine duyarlı değil (Test 1)
+- 9 eşik bileşimi denendi: gecikme 60/80/100 sn × bekleme 135/180/270 sn (1,5·C / 2·C / 3·C). Simülasyon gerekmedi; CSV'lerden yeniden hesaplandı.
+- Tek kavşak (Deney 02): adaptifin üstünlüğü 9 bileşimin hepsinde %49–52. Senaryoların yalnızca %0–6'sının kararı değişiyor.
+- Koridor (Deney 06, dolaylı etki): "kaza uzadıkça üstünlük kayboluyor" bulgusu her bekleme eşiğinde korunuyor; yalnızca üstünlüğün kaybolduğu kaza süresi eşiğe göre kayıyor: 135 sn → 4 dk'da %0; 180 sn → 4–6 dk'da %17–25, 8 dk'da tanımsız; 270 sn → 6 dk'da %20, 8 dk'da %0. Kararı değişen senaryo %0–8,5.
+- Gecikme eşiğini 60/80/100 yapmak hiçbir sonucu değiştirmiyor: başarısızlığa her zaman bekleme (ya da kuyruk) ölçütü karar veriyor. Kritiklik puanı fiilen en kötü durumdaki araca göre belirleniyor (B3, B4 ile tutarlı).
+- Veri: `deneyler/09_duyarlilik_esik/` · Grafik: `sekiller/duyarlilik_esik`
 
 ---
 
