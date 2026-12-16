@@ -152,6 +152,14 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Gecikme eşiğini 60/80/100 yapmak hiçbir sonucu değiştirmiyor: başarısızlığa her zaman bekleme (ya da kuyruk) ölçütü karar veriyor. Kritiklik puanı fiilen en kötü durumdaki araca göre belirleniyor (B3, B4 ile tutarlı).
 - Veri: `deneyler/09_duyarlilik_esik/` · Grafik: `sekiller/duyarlilik_esik`
 
+### B27. Senaryo başına 5 seed yeterli (Test 2)
+- Deney 02 (270 senaryo) ve Deney 06'nın tıkama 0 kısmı (189 senaryo) 15 ek seed ile (toplam 20) çalıştırıldı; 6885 ek simülasyon. Referans: 20 seed'in çoğunluk kararı (koridorda dolaylı etki).
+- Kullanılan seed'lerle (1–5) verilen karar referansla örtüşüyor: tek kavşak %98,5 (270'te 4 senaryo farklı), koridor %98,9 (189'da 2 senaryo farklı).
+- Kararı değişen senaryoların 20 seed'deki başarısızlık oranı: tek kavşak 0,50 / 0,55 / 0,60 / 0,80; koridor 0,50 / 0,55. Biri (0,80) dışında hepsi sınırın tam üstünde, yani zaten belirsiz senaryolar.
+- Rastgele seçilen k seed ile uyum (200 tekrar, ortalama ve %95 aralığı): tek kavşak k=3 %98,2 [96,7–99,6], k=5 %98,5 [97,0–99,6], k=10 %99,3 [98,1–100]; koridor k=3 %97,0 [93,6–98,9], k=5 %97,5 [94,7–99,5], k=10 %98,4 [97,4–99,5].
+- 5'ten 10 seed'e çıkmak uyumu yalnızca ~1 puan artırıyor, simülasyon maliyetini ise iki katına çıkarıyor.
+- Veri: `deneyler/10_seed_testi/` · Grafik: `sekiller/seed_testi`
+
 ---
 
 ## Yöntemle ilgili kararlar (yöntem bölümü için)
