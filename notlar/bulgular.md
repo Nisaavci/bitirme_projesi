@@ -28,13 +28,16 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Örnek: araç algılamalı, talep ×2,5 → TimeLoss 73 sn (eşik altı) ama 198 araç ağa giremedi; gerçek gecikme ~100 sn.
 - Bu yüzden ölçüm kodunda girişte bekleme ve giremeyen araçlar gecikmeye eklendi (yöntem bölümünde belirt).
 
-### B6. Bayesçi arama kritik senaryoları ~2 kat verimli buluyor (Deney 03)
-- Bütçe 100 simülasyon: bulunan başarısız senaryo — rastgele 5,2 · LHS 6,4 · Bayesçi 10,2 · evrimsel 7,2 (5 tekrar ort.).
-- LHS ilk başarısızlığı en hızlı buluyor (13 sim.), uzayı en dengeli kaplıyor.
-- Evrimsel arama en tutarsız (±5,2): 20 senaryo / 5'erlik nesil = 4 nesil, az.
-- Sınır doğruluğu hepsinde ~0,90–0,92 → "kritik senaryo bulmak" ile "sınırı haritalamak" farklı hedefler (ödünleşim).
-- Not: 5 tekrar az; son deneylerde 10–20 tekrar + istatistik testi.
-- Veri: `deneyler/03_arama/` · Grafik: `sekiller/arama_butce_egrisi`, `sekiller/arama_noktalari`
+### B6. Bayesçi arama kritik senaryoları ~2 kat verimli buluyor (Deney 03, 20 tekrar — Test 3 ile güncellendi)
+- Tek kavşak, 2 değişken, bütçe 100 simülasyon (20 senaryo × 5 seed), her yöntem 20 tekrar.
+- Bulunan başarısız senaryo (ort. ± std): Bayesçi 10,95 ± 1,10 · evrimsel 7,70 ± 3,42 · LHS 6,05 ± 1,00 · rastgele 5,55 ± 2,16. Kruskal-Wallis p = 1,6·10⁻⁸.
+- Bayesçi–rastgele p = 2,0·10⁻⁷ (anlamlı). Evrimsel–rastgele p = 0,027 (Bonferroni α = 0,0167 ile anlamlı değil). LHS–rastgele p = 0,16 (anlamlı değil).
+- İlk başarısızlığa kadar simülasyon: 14,0–27,0; Kruskal-Wallis p = 0,47 → fark yok.
+- Sınır doğruluğu: LHS 0,930 · rastgele 0,922 · Bayesçi 0,920 · evrimsel 0,898. Kruskal-Wallis p = 0,037 ama rastgeleye göre hiçbir ikili fark anlamlı değil (en küçük p: evrimsel 0,054). "Her şey güvenli" taban değeri 0,70 (araç algılamalı ızgarasında senaryoların %30'u başarısız); 2 değişkenli uzayda dört yöntem de sınırı iyi haritalıyor.
+- Evrimsel arama en tutarsız yöntem (std 3,42): 20 senaryo / 5'erlik nesil = 4 nesil, az.
+- 5 tekrarlık ilk sonuçta dört yöntem farkı anlamlı değildi (Kruskal-Wallis p = 0,064); 20 tekrarla anlamlı hâle geldi → tekrar sayısını artırmak gerekliydi.
+- Koridorla (B18–B20) karşılaştırma: 2 değişkende de Bayesçi en çok kritik senaryo buluyor, ama sınır doğruluğundaki ödünleşim (LHS > Bayesçi) yalnızca 6 değişkenli uzayda belirgin.
+- Veri: `deneyler/03_arama/` · Grafik: `sekiller/arama_butce_egrisi`, `sekiller/arama_noktalari`, `sekiller/arama_olcutler`
 
 ### B7. Karşı-olgusal analiz doğrulandı ve duyarlılığı gösteriyor (Deney 04)
 - 8 analizin 8'i ızgara haritasıyla uyumlu; bulunan sınır noktaları haritadaki sınır çizgisinin üstüne düşüyor.
