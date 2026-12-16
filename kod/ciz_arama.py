@@ -118,9 +118,10 @@ for ax, (olcut, ad) in zip(eksenler, OLCUTLER.items()):
     for i, (v, y) in enumerate(zip(veri, ADLAR), start=1):
         x = i + np.random.default_rng(i).uniform(-0.12, 0.12, len(v))
         ax.scatter(x, v, s=14, color=RENKLER[y], zorder=3)
-    ax.set_xticks(range(1, len(ADLAR) + 1), [a.replace(" ", "\n", 1) for a in ADLAR.values()])
+    ax.set_xticks(range(1, len(ADLAR) + 1), ["Rastgele", "Latin\nhiperküp", "Bayesçi", "Evrimsel"])
     ax.set_title(ad, fontsize=10)
-    ax.yaxis.set_major_formatter(virgul)
+    # Ondalik basamak sayisi degere gore (0,92 gibi degerler tek basamaga yuvarlanmasin)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
     ax.grid(axis="y", color="#e5e5e5")
     for k in ("top", "right"):
         ax.spines[k].set_visible(False)
