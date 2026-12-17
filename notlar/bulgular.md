@@ -163,6 +163,16 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - 5'ten 10 seed'e çıkmak uyumu yalnızca ~1 puan artırıyor, simülasyon maliyetini ise iki katına çıkarıyor.
 - Veri: `deneyler/10_seed_testi/` · Grafik: `sekiller/seed_testi`
 
+### B28. Arama yöntemlerinin sıralaması kontrol yönteminden bağımsız (Test 4)
+- Deney 07 aynen gecikme temelli kontrolle tekrarlandı (6 değişken, bütçe 200, 20 tekrar). Referans kümesi aynı 200 senaryo; başarısız oran %29,5 (araç algılamalıda %30,0) → "her şey güvenli" taban değeri 0,705.
+- Bulunan başarısız senaryo (gecikme temelli | araç algılamalı): Bayesçi 30,75 | 28,95 · evrimsel 25,05 | 24,40 · rastgele 14,75 | 14,95 · LHS 12,65 | 12,60. Sıralama aynı. Kruskal-Wallis p = 7,1·10⁻¹².
+- Rastgeleye göre (gecikme temelli): Bayesçi p = 6,4·10⁻⁸, evrimsel p = 2,0·10⁻⁵ (anlamlı); LHS p = 0,049 (Bonferroni α = 0,0167 ile anlamlı değil, araç algılamalıda da öyleydi).
+- Çeşitlilik: rastgele 11,35 · evrimsel 10,40 · LHS 10,35 · Bayesçi 8,40. Bayesçi–rastgele p = 5,9·10⁻⁴ → Bayesçinin daha az çeşitli olduğu bulgusu (B19) korunuyor.
+- Sınır doğruluğu: LHS 0,804 · rastgele 0,776 · evrimsel 0,740 · Bayesçi 0,698. Bayesçi–rastgele p = 2,9·10⁻⁴ (Bayesçi daha kötü; korunuyor). LHS–rastgele p = 0,025: LHS yine en iyi, ama bu sefer Bonferroni eşiğinin üstünde (araç algılamalıda p = 0,004 idi) → LHS'nin rastgeleden üstünlüğü daha zayıf bir bulgu.
+- İlk başarısızlık: fark yok (Kruskal-Wallis p = 0,99).
+- Sonuç: B18–B21'deki bulguların tamamı gecikme temelli kontrolde de geçerli; yalnızca "LHS sınırı rastgeleden daha iyi haritalar" kısmı ikinci kontrolde istatistiksel olarak zayıflıyor.
+- Veri: `deneyler/07_koridor_arama_gecikme/` · Grafik: `sekiller/arama_koridor_butce_gecikme`, `sekiller/arama_koridor_olcutler_gecikme`
+
 ---
 
 ## Yöntemle ilgili kararlar (yöntem bölümü için)
@@ -171,6 +181,6 @@ Deneylerden çıkan ve makalede kullanılabilecek bulgular. Her bulgu, onu deste
 - Işınlanma (teleport) kapalı: kilitlenme gerçekten ölçülüyor.
 - Kaza ve şerit kapanması: duran "engel" araçlarıyla modellendi.
 - Kontrol dosyaları ağdan otomatik üretiliyor (`kontrol_uret.py`), elle yazılanlarla birebir aynı.
-- Kısıt: Sabit zamanlı kontrolde kavşaklar arası koordinasyon (yeşil dalga) yok, offset = 0.
+- Kısıt: Sabit zamanlı kontrolde kavşaklar arası koordinasyon (yeşil dalga) yok, offset = 0. Deney olarak test edilmedi; sabit zamanlı yöntem yalnızca referans olduğu için makalede kısıt olarak belirtilecek.
 - İstatistik: yöntemler arası fark Kruskal-Wallis, rastgeleye göre fark Mann-Whitney U (çift yönlü). Her ölçütte 3 karşılaştırma olduğu için Bonferroni düzeltmesiyle α = 0,05 / 3 ≈ 0,0167 kullanılabilir.
 - Deney 07 arama uzayı aralıkları, rastgele senaryonun başarısız olma olasılığı ~%25–30 olacak şekilde seçildi (referans kümesinde %30).
