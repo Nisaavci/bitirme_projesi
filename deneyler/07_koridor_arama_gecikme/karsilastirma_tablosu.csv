@@ -1,0 +1,7 @@
+,bulunan_basarisiz,bulunan_basarisiz,cesitlilik,cesitlilik,ilk_basarisizlik_sim,ilk_basarisizlik_sim,sinir_dogrulugu,sinir_dogrulugu
+,mean,std,mean,std,mean,std,mean,std
+yontem,,,,,,,,
+rastgele,14.75,3.64,11.35,2.581,18.25,17.717,0.776,0.04
+lhs,12.65,2.007,10.35,1.872,16.0,14.011,0.804,0.032
+bayesci,30.75,3.059,8.4,2.088,15.25,11.177,0.698,0.078
+evrimsel,25.05,6.219,10.4,2.062,16.0,13.534,0.74,0.07

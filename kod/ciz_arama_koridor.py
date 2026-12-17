@@ -16,8 +16,14 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kruskal, mannwhitneyu
 
+import sys
+
+# python kod\ciz_arama_koridor.py           -> Deney 07 (arac algilamali)
+# python kod\ciz_arama_koridor.py gecikme   -> Saglamlik testi 4 (gecikme temelli)
+KONTROL = sys.argv[1] if len(sys.argv) > 1 else "aracalgilamali"
+EK = "" if KONTROL == "aracalgilamali" else f"_{KONTROL}"
 PROJE = Path(__file__).resolve().parent.parent
-KLASOR = PROJE / "deneyler" / "07_koridor_arama"
+KLASOR = PROJE / "deneyler" / f"07_koridor_arama{EK}"
 SEKIL = PROJE / "sekiller"
 
 ADLAR = {"rastgele": "Rastgele", "lhs": "Latin hiperküp",
@@ -53,7 +59,7 @@ for k in ("top", "right"):
     ax.spines[k].set_visible(False)
 ax.legend(frameon=False)
 for u in ("png", "pdf"):
-    fig.savefig(SEKIL / f"arama_koridor_butce.{u}", dpi=300)
+    fig.savefig(SEKIL / f"arama_koridor_butce{EK}.{u}", dpi=300)
 
 # ---------- (b) Olcutlerin dagilimi ----------
 fig, eksenler = plt.subplots(1, 4, figsize=(14, 3.8), constrained_layout=True)
@@ -73,7 +79,7 @@ for ax, (olcut, ad) in zip(eksenler, OLCUTLER.items()):
     for k in ("top", "right"):
         ax.spines[k].set_visible(False)
 for u in ("png", "pdf"):
-    fig.savefig(SEKIL / f"arama_koridor_olcutler.{u}", dpi=300)
+    fig.savefig(SEKIL / f"arama_koridor_olcutler{EK}.{u}", dpi=300)
 
 # ---------- (c) Tablolar ve istatistik testleri ----------
 tablo = o.groupby("yontem")[list(OLCUTLER)].agg(["mean", "std"]).reindex(list(ADLAR)).round(3)

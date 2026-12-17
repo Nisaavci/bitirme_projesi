@@ -19,6 +19,7 @@ from simulasyon import senaryo_degerlendir   # libsumo once yuklensin
 
 import csv
 import os
+import sys
 import time
 from multiprocessing import Pool
 from pathlib import Path
@@ -28,14 +29,19 @@ import optuna
 import pandas as pd
 from scipy.stats import qmc
 
+# Aranan kontrol yontemi komut satirindan verilebilir:
+#   python kod\arama_koridor.py            -> arac algilamali (Deney 07)
+#   python kod\arama_koridor.py gecikme    -> gecikme temelli (Saglamlik testi 4)
+KONTROL = sys.argv[1] if len(sys.argv) > 1 else "aracalgilamali"
+
 PROJE = Path(__file__).resolve().parent.parent
-KLASOR = PROJE / "deneyler" / "07_koridor_arama"
+KLASOR = PROJE / "deneyler" / ("07_koridor_arama" if KONTROL == "aracalgilamali"
+                               else f"07_koridor_arama_{KONTROL}")
 REFERANS_CSV = KLASOR / "referans.csv"
 DEGERLENDIRME_CSV = KLASOR / "degerlendirmeler.csv"
 OZET_CSV = KLASOR / "ozet.csv"
 
 # --- Deney ayarlari ---
-KONTROL = "aracalgilamali"
 SEEDLER = (1, 2, 3, 4, 5)
 BUTCE = 200                               # simulasyon (seedler dahil)
 SENARYO_SAYISI = BUTCE // len(SEEDLER)    # = 40 senaryo
@@ -89,6 +95,7 @@ def degerlendir(x):
         kaza_serit=KAZA_SERIT, tikama_orani=p["tikama_orani"])
     sonuc = dict(p)
     sonuc.update({
+        "kontrol": KONTROL,         # hangi yontemle calistirildigi (kontrol icin)
         "kritiklik": ozet["ort_kritiklik_dolayli"],
         "basarisiz": bool(ozet["basarisiz_dolayli"]),
         "kritiklik_tum": ozet["ort_kritiklik"],
@@ -186,6 +193,7 @@ def ekle(dosya, satirlar):
 
 if __name__ == "__main__":
     KLASOR.mkdir(parents=True, exist_ok=True)
+    print(f"Kontrol yontemi: {KONTROL}  ->  sonuclar: {KLASOR}")
     cekirdek = max(1, (os.cpu_count() or 2) - 1)
 
     # 1) Referans kumesi (bir kez)
